@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Algoritmo del Avestruz - Deadlock</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Algoritmo del Avestruz</h1>
+            <p class="subtitle">Simulación de Interbloqueo (Deadlock)</p>
+        </header>
+
+        <div class="content">
+            <div class="info-panel">
+                <h2>¿Qué es el Algoritmo del Avestruz?</h2>
+                <ul>
+                    <li><strong>Ignora el interbloqueo:</strong> No aplica ninguna técnica de prevención o detección</li>
+                    <li><strong>No aplica prevención:</strong> No evita que ocurran interbloqueos</li>
+                    <li><strong>Útil cuando son poco frecuentes:</strong> Si los interbloqueos son raros, puede ser más eficiente ignorarlos que implementar mecanismos costosos</li>
+                    <li><strong>Filosofía:</strong> "Si no lo ves, no existe" (como el avestruz que esconde la cabeza)</li>
+                </ul>
+            </div>
+
+            <div class="graph-container">
+                <h2>Grafo de Procesos y Recursos</h2>
+                <svg id="graph" width="100%" height="500" viewBox="0 0 800 500">
+                    <!-- Definiciones para flechas -->
+                    <defs>
+                        <marker id="arrowhead-request" markerWidth="10" markerHeight="10" 
+                                refX="9" refY="3" orient="auto">
+                            <polygon points="0 0, 10 3, 0 6" fill="#ff6b6b" />
+                        </marker>
+                        <marker id="arrowhead-assignment" markerWidth="10" markerHeight="10" 
+                                refX="9" refY="3" orient="auto">
+                            <polygon points="0 0, 10 3, 0 6" fill="#4ecdc4" />
+                        </marker>
+                        <marker id="arrowhead-cycle" markerWidth="10" markerHeight="10" 
+                                refX="9" refY="3" orient="auto">
+                            <polygon points="0 0, 10 3, 0 6" fill="#ff0000" />
+                        </marker>
+                    </defs>
+
+                    <!-- Procesos (círculos) -->
+                    <circle id="P1" cx="200" cy="150" r="40" class="process" data-id="P1"/>
+                    <text x="200" y="155" text-anchor="middle" class="label">P1</text>
+
+                    <circle id="P2" cx="400" cy="150" r="40" class="process" data-id="P2"/>
+                    <text x="400" y="155" text-anchor="middle" class="label">P2</text>
+
+                    <circle id="P3" cx="600" cy="150" r="40" class="process" data-id="P3"/>
+                    <text x="600" y="155" text-anchor="middle" class="label">P3</text>
+
+                    <!-- Recursos (cuadrados) -->
+                    <rect id="R1" x="150" y="300" width="80" height="80" class="resource" data-id="R1" rx="5"/>
+                    <text x="190" y="345" text-anchor="middle" class="label">R1</text>
+
+                    <rect id="R2" x="550" y="300" width="80" height="80" class="resource" data-id="R2" rx="5"/>
+                    <text x="590" y="345" text-anchor="middle" class="label">R2</text>
+
+                    <!-- Flechas de solicitud (proceso -> recurso) - rojas -->
+                    <line id="arrow-P1-R1" x1="220" y1="170" x2="170" y2="320" 
+                          class="arrow-request" stroke="#ff6b6b" stroke-width="3" 
+                          marker-end="url(#arrowhead-request)"/>
+                    <text x="195" y="250" class="arrow-label">Solicita</text>
+
+                    <line id="arrow-P2-R2" x1="420" y1="170" x2="570" y2="320" 
+                          class="arrow-request" stroke="#ff6b6b" stroke-width="3" 
+                          marker-end="url(#arrowhead-request)"/>
+                    <text x="495" y="250" class="arrow-label">Solicita</text>
+
+                    <!-- Flechas de asignación (recurso -> proceso) - azules -->
+                    <line id="arrow-R1-P2" x1="230" y1="300" x2="380" y2="170" 
+                          class="arrow-assignment" stroke="#4ecdc4" stroke-width="3" 
+                          marker-end="url(#arrowhead-assignment)"/>
+                    <text x="305" y="235" class="arrow-label">Asignado</text>
+
+                    <line id="arrow-R2-P1" x1="550" y1="300" x2="220" y2="170" 
+                          class="arrow-assignment" stroke="#4ecdc4" stroke-width="3" 
+                          marker-end="url(#arrowhead-assignment)"/>
+                    <text x="385" y="235" class="arrow-label">Asignado</text>
+                </svg>
+            </div>
+
+            <div class="graph-input-panel">
+                <h3>Cargar Grafo Personalizado</h3>
+                <textarea id="graphInput" placeholder="Formato:
+PROCESOS: P1, P2, P3
+RECURSOS: R1, R2
+
+SOLICITUDES:
+P1 -> R1
+P2 -> R2
+
+ASIGNACIONES:
+R1 -> P2
+R2 -> P1"></textarea>
+                <div class="input-buttons">
+                    <button id="loadGraphBtn" class="btn-load">Cargar Grafo</button>
+                    <button id="loadExampleBtn" class="btn-example">Cargar Ejemplo</button>
+                    <button id="clearGraphBtn" class="btn-clear">Limpiar</button>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button id="simulateBtn" class="btn-simulate">Simular Interbloqueo</button>
+                <button id="resetBtn" class="btn-reset">Reiniciar</button>
+                <button id="detectCycleBtn" class="btn-detect">Detectar Ciclos Automáticamente</button>
+            </div>
+
+            <div class="explanation">
+                <h3>Escenario del Grafo:</h3>
+                <ul>
+                    <li><strong>P1 solicita R1</strong> (flecha roja de P1 a R1)</li>
+                    <li><strong>R1 está asignado a P2</strong> (flecha azul de R1 a P2)</li>
+                    <li><strong>P2 solicita R2</strong> (flecha roja de P2 a R2)</li>
+                    <li><strong>R2 está asignado a P1</strong> (flecha azul de R2 a P1)</li>
+                </ul>
+                <p class="cycle-info">Esto forma un <strong>ciclo circular</strong> que representa un <strong>interbloqueo (deadlock)</strong>.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Se añadió la carga de graph-reader.js antes de app.js para asegurar que la clase GraphReader esté disponible -->
+    <script src="graph-reader.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
